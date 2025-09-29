@@ -1,0 +1,240 @@
+=> Database TRIGGER 
+
+    => TRIGGER TIME 
+        BEFORE 
+        AFTER 
+
+    => TRIGGER EVENT 
+        INSERT 
+        UPDATE 
+        DELETE 
+
+    TRIGGER EVENT               OLD         NEW 
+    INSERT                      no          yes 
+    UPDATE                      yes         yes 
+    DELETE                      yes         no 
+
+    => Syntax 
+
+        DELIMITER $$
+
+            CREATE TRIGGER triggername 
+            trigger_time trigger_event ON tablename FOR EACH ROW 
+            BEGIN 
+                -------statement--------
+            END $$ 
+
+        DELIMITER ; 
+
+        *don't 
+        DELIMITER; 
+        *do 
+        DELIMITER ;
+
+    => Statement (IF THEN ELSE) 
+
+        IF condition1 THEN 
+            code to be executed 
+        ELSEIF condition2 THEN 
+            code to be executed 
+        ELSEIF condition3 THEN 
+            code to be executed 
+        ELSE
+            code to be executed 
+        END IF;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=> EXERCISE 
+
+    CREATE TABLE IF NOT EXISTS borrowers(
+        id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(50),
+        password VARCHAR(255),
+        age INT,
+        status INT DEFAULT 1
+    );
+
+    DESC borrowers;
+    SHOW CREATE TABLE borrowers;
+    SHOW INDEX FROM borrowers;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('aung aung',MD5(SHA('123456')),20),
+           ('zaw zaw',MD5(SHA('123456')),30),
+           ('kyaw kyaw',MD5(SHA('123456')),40),
+           ('tun tun',MD5(SHA('123456')),35),
+           ('zayar',MD5(SHA('123456')),25);
+
+    SELECT * FROM borrowers;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('su su',MD5(SHA('123456')),15),
+           ('yu yu',MD5(SHA('123456')),16),
+           ('nu nu kyaw',MD5(SHA('123456')),17),
+           ('ni ni',MD5(SHA('123456')),16),
+           ('war war',MD5(SHA('123456')),13);
+
+    SELECT * FROM borrowers;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ DELIMITER // 
+
+    CREATE TRIGGER borrowersstatus_bfc 
+    BEFORE INSERT 
+    ON borrowers FOR EACH ROW 
+    BEGIN 
+        IF NEW.age < 18 THEN SET NEW.status = 2;
+        ELSEIF NEW.age > 60 THEN SET NEW.status = 3; 
+        END IF;
+    END; // 
+
+ DELIMITER ;
+
+ INSERT INTO borrowers(username,password,age)
+    VALUES ('moe moe',MD5(SHA('123456')),17),
+           ('soe soe',MD5(SHA('123456')),18),
+           ('noe noe',MD5(SHA('123456')),20),
+           ('myo myo',MD5(SHA('123456')),35),
+           ('taung sai',MD5(SHA('123456')),65);
+
+ SELECT * FROM borrowers;
+
+ DROP TRIGGER IF EXISTS borrowersstatus_bfc;
+ SHOW TRIGGERS; 
+
+ INSERT INTO borrowers(username,password,age)
+    VALUES ('yan yan',MD5(SHA('123456')),17),
+           ('kyaw moe',MD5(SHA('123456')),75);
+
+ SELECT * FROM borrowers;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=> Mysql ERROR Message 
+
+    DELIMITER // 
+        CREATE TRIGGER borrowersstatus_bfc 
+        BEFORE INSERT 
+        ON borrowers FOR EACH ROW 
+        BEGIN 
+            IF NEW.age < 18 THEN
+            SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = "Ohh... we cannot provide loan for this user";
+            END IF;
+        END; //
+    DELIMITER ; 
+
+    DROP TRIGGER IF EXISTS borrowersstatus_bfc;
+    SHOW TRIGGERS;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('yamin',MD5(SHA('123456')),20),
+           ('yai yan',MD5(SHA('123456')),65);
+
+    SELECT * FROM borrowers;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('thuzar',MD5(SHA('123456')),16);
+
+    SELECT * FROM borrowers;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=> AFTER INSERT 
+
+    CREATE TABLE IF NOT EXISTS borrowersscreators(
+        id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        borrower_id INT,
+        created_by VARCHAR(50),
+        created_at TIMESTAMP DEFAULT NOW()
+    );
+
+    DESC borrowersscreators;
+    SHOW CREATE TABLE borrowersscreators;
+    SHOW INDEX FROM borrowersscreators;
+
+    DELIMITER // 
+        CREATE TRIGGER borrowersscreators_afc 
+        AFTER INSERT 
+        ON borrowers FOR EACH ROW 
+        BEGIN 
+
+            DECLARE dbuser VARCHAR(50);
+            SELECT USER() INTO dbuser;
+
+            INSERT INTO borrowersscreators(borrower_id,created_by)
+            VALUE(NEW.id,dbuser);
+        END; // 
+    DELIMITER ;
+
+    SHOW TRIGGERS;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('muyar',MD5(SHA('123456')),35);
+
+    SELECT * FROM borrowers;
+    SELECT * FROM borrowersscreators;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('yupar',MD5(SHA('123456')),60),
+           ('soemoe',MD5(SHA('123456')),36);
+
+    SELECT * FROM borrowers;
+    SELECT * FROM borrowersscreators;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+=> AFTER INSERT 
+
+    CREATE TABLE IF NOT EXISTS remindmessages(
+        id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        borrower_id INT,
+        message VARCHAR(255) NOT NULL
+    );
+    
+    DESC remindmessages;
+    SHOW CREATE TABLE remindmessages;
+    SHOW INDEX FROM remindmessages;
+
+    DELIMITER // 
+
+        CREATE TRIGGER borrowersagereminder_afc 
+        AFTER INSERT 
+        ON borrowers FOR EACH ROW 
+        BEGIN 
+            IF NEW.age IS NULL THEN 
+                INSERT INTO remindmessages(borrower_id,message)
+                VALUE (NEW.id,CONCAT('Dear ',NEW.username,' please update your age'));
+            END IF;
+        END; //
+
+    DELIMITER ;
+
+    SHOW TRIGGERS;
+    DROP TRIGGER IF EXISTS borrowersagereminder_afc;
+
+    SELECT * FROM borrowers;
+    SELECT * FROM borrowersscreators;
+    SELECT * FROM remindmessages;
+
+    INSERT INTO borrowers(username,password,age)
+    VALUES ('muyar',MD5(SHA('123456')),18);
+
+    INSERT INTO borrowers(username,password)
+    VALUES ('chanchan',MD5(SHA('123456')));
+
+    INSERT INTO borrowers(username,password)
+    VALUES ('kyipar',MD5(SHA('123456'))),
+           ('pyaepyae',MD5(SHA('123456')));
+
+    SELECT * FROM borrowers;
+    SELECT * FROM borrowersscreators;
+    SELECT * FROM remindmessages;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+

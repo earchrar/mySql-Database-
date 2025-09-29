@@ -1,0 +1,13 @@
+=> Stored Routlines 
+
+    (i). PROCEDURE ( we can call Stored PROCEDURE )
+        (a). IN = Input Parameters 
+        (b). OUT = Output Parameters 
+        (c). INOUT = Inout Parameters
+
+    (ii). FUNCTION 
+        (a). Builtin Function 
+        (b). User Define Function 
+            (i). Input Parameters ( function can be with Parameters or Without Parameters / function always return only 1 value )
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
