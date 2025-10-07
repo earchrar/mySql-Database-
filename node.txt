@@ -31,9 +31,9 @@ Mysql (My Structure Query Language)
 		(2).Arithemethic Operator (5 types) (+,-,*,/ (or) DIV ,% (or) MOD)
 		(3).Comparsion (or) Comparasion Operator (9 types) (=,>,<,>=,<=,!= (or) <>,BETWEEN,LIKE,IN)
 		(4).CRUD 
-			(1).(C(create)=>create/table(database/table) / database/table => name change (ALTER) => delete (DROP) / 
-			(2).(R(read) => INSERT INTO (database/table) => SELECT (read) / 
-			(3).(U(update) => UPDATE / 
+			(1).C(create)=>create/table(database/table) / database/table => name change (ALTER) => delete (DROP) / 
+			(2).R(read) => INSERT INTO (database/table) => SELECT (read) / 
+			(3).U(update) => UPDATE / 
 			(4).(D(delete) => DELETE)
 
 

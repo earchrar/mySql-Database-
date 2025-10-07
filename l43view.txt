@@ -3,7 +3,7 @@
     = Syntax 
 
     = CREATE 
-        CREATE VIEW viewtablename AS 
+        CREATE OR REPLACE VIEW viewtablename AS 
         --- Statement 
 
     = READ 
