@@ -87,4 +87,144 @@
         WHERE accounts = "debit"
         ORDER BY date DESC;
 
+        DELIMITER // 
+            CREATE PROCEDURE cpreportaccount_proc(p_acc VARCHAR(10))
+            BEGIN 
+                SELECT date,name,amount,payment,accounts 
+                FROM captials 
+                WHERE accounts = "credit"
+                ORDER BY date DESC;
+            END; //
+        DELIMITER ; 
+
+        SHOW TABLES;
+        SHOW FULL TABLES; 
+        SHOW TRIGGERS; 
+
+        => CALL
+            CALL cpreportaccount_proc("credit");
+            CALL cpreportaccount_proc("CREDIT");
+
+        => SHOW 
+            SHOW PROCEDURE STATUS WHERE DB="wdf009";
+
+        => DROP 
+            DROP PROCEDURE IF EXISTS cpreportaccount_proc;
+
 -------------------------------------------------------------------------------------------------------------------------------------------------
+
+        DELIMITER // 
+            CREATE PROCEDURE cpreportbydate_proc(IN p_date VARCHAR(10))
+            BEGIN 
+                SELECT date,name,amount,payment,accounts 
+                FROM captials 
+                WHERE date = p_date;
+            END; // 
+        DELIMITER ; 
+
+        => SHOW 
+            SHOW PROCEDURE STATUS WHERE DB="wdf009";
+
+        => CALL
+            CALL cpreportbydate_proc("2024-07-01");
+            CALL cpreportbydate_proc("2024-07-10");
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+    => Input and Ouput 
+
+        SELECT * FROM customers;
+
+        SELECT COUNT(*) FROM customers
+        WHERE city = "bago";// 4
+
+        SELECT COUNT(*) FROM customers
+        WHERE city = "yangon";// 2
+
+        DELIMITER // 
+            CREATE PROCEDURE totalcureportbycity_proc(
+                IN p_city VARCHAR(10),
+                OUT p_totalcal INT)
+            BEGIN 
+                SELECT COUNT(*) INTO p_totalcal FROM customers
+                WHERE city = p_city;
+            END; // 
+        DELIMITER ; 
+
+        DROP PROCEDURE IF EXISTS totalcureportbycity_proc;
+
+        => SHOW 
+            SHOW PROCEDURE STATUS WHERE DB="wdf009";
+
+        => CALL
+            *error
+            CALL totalcureportbycity_proc("bago");
+
+        => Variable 
+            SET @totalcustomer := 0;
+            SELECT @totalcustomer;
+
+            CALL totalcureportbycity_proc("yangon",@totalcustomer);
+            SELECT @totalcustomer;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+    => Captial Min and Max amount 
+
+        SELECT * FROM customers;
+        SELECT firstname,lastname,amount,city FROM customers;
+
+        SELECT MIN(amount),MAX(amount) FROM customers 
+        WHERE city = "yangon";
+
+        DELIMITER // 
+            CREATE PROCEDURE minmaxcubycity_proc(IN p_city VARCHAR(10), OUT p_minamount INT, OUT p_maxamount INT)
+            BEGIN 
+                SELECT MIN(amount),MAX(amount) INTO p_minamount,p_maxamount FROM customers 
+                WHERE city = p_city;
+            END; // 
+        DELIMITER ; 
+
+        SHOW PROCEDURE STATUS WHERE DB="wdf009";
+
+        SET @minvalue := 0;
+        SET @maxvalue := 0;
+
+        CALL minmaxcubycity_proc("yangon",@minvalue,@maxvalue);
+
+        SELECT @minvalue,@maxvalue;
+
+        SELECT (@maxvalue-@minvalue) AS differentamount;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+    => IN / OUT / INOUT 
+
+        SELECT * FROM customers;
+
+        SELECT MIN(age),MAX(age),city FROM customers
+        WHERE city = "yangon";
+
+        DELIMITER // 
+            CREATE PROCEDURE minmaxcuagebycity_proc(INOUT p_city VARCHAR(50),OUT p_minage INT,OUT p_maxage INT)
+            BEGIN 
+                SELECT MIN(age),MAX(age) INTO p_minage,p_maxage FROM customers
+                WHERE city = p_city;
+            END; //
+        DELIMITER ;
+
+        SET @min := 0;
+        SET @max := 0;
+        SET @city := "yangon";
+
+        CALL minmaxcuagebycity_proc(@city,@min,@max);
+        
+        SELECT @city,@min,@max;
+
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+            
+        
